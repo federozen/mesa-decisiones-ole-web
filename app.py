@@ -285,7 +285,7 @@ Dividí los hechos en dos grupos sin superposición. Usá el primero en el títu
 • alternativas: dos títulos autónomos diferentes, uno directo y otro con un giro de cancha. Adaptá los tres al destino pedido.
 Estos cuatro textos van al CMS. Entregalos limpios, sin rótulos, numeración, asteriscos, hashtags, citas de fuente, comillas decorativas ni explicaciones. Prohibido hablar del foco, el material, la nota, el dato central o el enfoque en esos textos. Nunca uses "volvió a" u "otra vez" sin antecedentes documentados.
 
-Solo en los campos internos explicá brevemente la decisión, el enfoque, las diferencias con las alternativas y qué cambiaría tu elección. Si hay títulos propuestos, comparalos. Señalá contradicciones y verificaciones concretas. Para cada evidencia, fuente debe ser solo el ID exacto como F1 y fragmento una cita literal continua del texto aportado. Sin evidencia, devolvé la lista vacía. Antes de entregar, tachá de la bajada cualquier información ya expresada en el título."""
+Solo en los campos internos explicá brevemente la decisión, el enfoque, las diferencias con las alternativas y qué cambiaría tu elección. Si hay títulos propuestos, comparalos. Señalá contradicciones y verificaciones concretas. Para cada evidencia, fuente debe ser solo el ID exacto como F1 y fragmento una cita literal continua del texto aportado. Sin evidencia, devolvé la lista vacía. Antes de entregar, reescribí en silencio para que no haya repeticiones, tachaduras ni marcas de corrección. Solo texto final."""
 
 
 class Evidence(BaseModel):
@@ -401,6 +401,7 @@ def consult(key, model, payload):
         reply = client.responses.parse(
             model=model,
             instructions=INSTRUCTIONS,
+            **({"reasoning": {"effort": "medium"}} if model == "gpt-5.4-mini" else {}),
             input=payload,
             text_format=Decision,
             store=False,
@@ -447,7 +448,17 @@ def display(answer, sources):
     for label, body in sections:
         st.subheader(label)
         st.text(body)
-    st.download_button("Descargar título y bajada", answer.titulo.strip() + "\n\n" + answer.bajada.strip(), "titulo_y_bajada.txt", "text/plain")
+    import re
+    def phrases(line):
+        words = re.findall(r"\w+",line.casefold())
+        return {tuple(words[i:i+4]) for i in range(len(words)-3)}
+    copy = answer.titulo.strip()+"\n\n"+answer.bajada.strip()
+    if re.search(r"~~|[*#`]|\b(el foco|esta segunda nota|el dato central|el enfoque|con lo aportado|el material aportado)\b",copy,re.I):
+        st.warning("Revisá las marcas de edición o el lenguaje interno antes de copiar al CMS.")
+    elif phrases(answer.titulo) & phrases(answer.bajada):
+        st.warning("Título y bajada comparten una frase de cuatro palabras. Revisá si conviene reformularla antes de publicar.")
+    else:
+        st.download_button("Descargar título y bajada", copy, "titulo_y_bajada.txt", "text/plain")
     report = "BORRADOR PARA REVISIÓN\n\n" + "\n\n".join(
         k + "\n" + v for k, v in sections
     )
@@ -458,7 +469,7 @@ def display(answer, sources):
 
 def render():
     st.header("Consultá al editor")
-    st.caption("Edición Olé · Títulos y bajadas para el CMS")
+    st.caption("Edición Olé · Títulos y bajadas con control de texto")
     st.write(
         "Empezá con una duda. Podés sumar apuntes, títulos tentativos o fuentes, aunque no tengas estadísticas."
     )
