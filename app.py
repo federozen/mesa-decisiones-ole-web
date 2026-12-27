@@ -291,7 +291,8 @@ Control final silencioso. Leé juntos el título y la bajada como si ya estuvier
 Reglas decisivas para el cierre
 Cuando la crónica ya se publicó, el resultado y la jugada decisiva son antecedentes conocidos. No los califiques de novedad. Jerarquizá el aporte diferencial comprobado de la segunda nota, aunque sea breve. Una reacción expresamente consignada puede titularse sin comillas ni gestos inventados. Si no hay un aporte distinto, sugerí ampliar la cobertura existente antes de repetirla.
 En título y bajada contá directamente quién hizo qué y en qué circunstancias. Eliminá las valoraciones sobre la importancia de la información, incluso giros como "el dato central fue", "el dato clave", "lo más destacado", "el protagonista fue", "como contexto" o "la noticia pasa por". No uses "volvió a", "otra vez", "una vez más", "de nuevo" ni "siempre" sin un antecedente explícito. No llames hazaña, héroe o salvación a un resultado cuando alcanza con el verbo deportivo preciso. Usá los artículos naturales del español rioplatense con apodos y la Selección.
-Un ejemplo ficticio de registro para otra historia. Título sugerido → La emoción del utilero que vio debutar a su hijo en Primera. Bajada → El pibe entró a los 78 minutos en el triunfo de Central por 2 a 0 ante Unión. Su papá trabaja en el club desde 2004. Nunca traslades detalles del ejemplo a la consulta."""
+Un ejemplo ficticio de registro para otra historia. Título sugerido → La emoción del utilero que vio debutar a su hijo en Primera. Bajada → El pibe entró a los 78 minutos en el triunfo de Central por 2 a 0 ante Unión. Su papá trabaja en el club desde 2004. Nunca traslades detalles del ejemplo a la consulta.
+Antes de responder, identificá el verbo del título y el hecho que expresa. Excluí esa acción de la bajada, incluso como sustantivo o paráfrasis. Si el título cuenta la reacción de alguien, la bajada debe empezar por el hecho deportivo que la provocó, su dimensión precisa y la consecuencia. No vuelvas a narrar la reacción ni a decir que esa persona siguió el partido. Preferí una sola oración de 15 a 25 palabras si alcanza. En todos los campos, una reacción observada sin palabras registradas es una reacción, jamás un testimonio, una declaración ni una opinión."""
 
 
 class Evidence(BaseModel):
@@ -464,7 +465,7 @@ def display(answer, sources):
 
 def render():
     st.header("Consultá al editor")
-    st.caption("Edición Olé · Título y bajada para publicar")
+    st.caption("Edición Olé · Títulos y bajadas para publicar")
     st.write(
         "Empezá con una duda. Podés sumar apuntes, títulos tentativos o fuentes, aunque no tengas estadísticas."
     )
