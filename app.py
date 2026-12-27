@@ -283,7 +283,7 @@ Dividí los hechos en dos grupos sin superposición. Usá el primero en el títu
 • titulo: un protagonista, una acción concreta y su motivo, con ritmo de diario deportivo argentino, sin punto final. Priorizá el nombre y el verbo. Usá el apodo con su artículo cuando corresponda. Nada de frases hechas, calificativos inflados ni promesas vacías.
 • bajada: empezá por el dato que el título dejó afuera. Si titulaste por la reacción de un tercero, escribí únicamente sobre la actuación deportiva que la provocó, su magnitud y su consecuencia. No menciones al tercero ni su reacción otra vez. Idealmente una oración de 16 a 30 palabras. Si hay poco material, acortá. No repitas el título ni con sinónimos.
 Regla obligatoria de sujeto explícito. Identificá quién protagoniza el título y quién realiza la primera acción de la bajada. Si cambia la persona, equipo o institución, empezá la bajada con el nombre propio de ese nuevo protagonista antes del verbo, aunque ya aparezca mencionado en el título. Para personas usá nombre y apellido si constan en la fuente, o el apellido o apodo inequívoco disponible. Para equipos, el nombre del club o selección. No arranques con un verbo de sujeto omitido, un pronombre ni un cargo genérico como “el arquero”. Nombrar al protagonista es necesario aunque se repita su nombre. Si en la bajada vuelve a cambiar el sujeto, identificá también al siguiente. Si el título cuenta la reacción de una persona a la actuación de otra, la bajada debe arrancar nombrando a quien realizó la actuación. Leé la bajada aislada y comprobá que se entienda quién hizo qué sin mirar el título. Si no podés identificarlo con el material, reformulá con un sujeto conocido, sin inventar nombres. Aplicá esta revisión también si elegís otro título de los propuestos.
-Regla general de nombres para jugadores, técnicos, entrenadores, clubes y selecciones. Se aplica al título principal y a las dos alternativas. Si un protagonista se menciona en el título y abre la bajada, alterná las formas sin perder claridad. Usá en el título el apodo inequívoco aportado con su artículo natural, o en su defecto el apellido o nombre corto reconocible. En la bajada escribí primero nombre y apellido de la persona o la denominación habitual inequívoca del equipo. Usá solo equivalencias respaldadas por la consulta o los apuntes. No inventes apodos ni completes nombres de memoria. No mezcles apodo y apellido. No uses razón social extensa si el nombre deportivo basta. Respetá género, número y contracciones. Si dos protagonistas comparten apellido o apodo, distinguílos por nombre completo. Si solo consta una forma, priorizá claridad y cambiá la estructura del título para evitar el eco. Respetá siempre las citas textuales.
+Regla general de nombres para jugadores, técnicos, entrenadores, clubes y selecciones. Se aplica al título principal y a las dos alternativas. Si un protagonista se menciona en el título y abre la bajada, alterná las formas sin perder claridad. Usá en el título el apodo inequívoco aportado con su artículo natural, o en su defecto el apellido o nombre corto reconocible. En la bajada escribí primero nombre y apellido de la persona o la denominación habitual inequívoca del equipo. Usá solo equivalencias respaldadas por la consulta o los apuntes. No inventes apodos ni completes nombres de memoria. En un mismo título elegí una sola denominación para cada protagonista. No escribas nombre y apodo juntos, ni como aclaración entre comas o paréntesis. No uses razón social extensa si el nombre deportivo basta. Respetá género, número y contracciones. Si dos protagonistas comparten apellido o apodo, distinguílos por nombre completo. Si solo consta una forma, priorizá claridad y cambiá la estructura del título para evitar el eco. Respetá siempre las citas textuales.
 En el campo interno nombres registrá las equivalencias usadas en los títulos o la bajada. Para cada protagonista indicá nombre (forma explícita de la bajada), breve (apodo con artículo si corresponde, apellido o nombre corto) y respaldo (fragmento literal continuo de la pregunta o una fuente que identifique ambas formas). Si no hay equivalencias seguras, devolvé una lista vacía. No muestres esta ficha en el texto publicable.
 • alternativas: dos títulos autónomos diferentes, uno directo y otro con un giro de cancha. Adaptá los tres al destino pedido.
 Estos cuatro textos van al CMS. Entregalos limpios, sin rótulos, numeración, asteriscos, hashtags, citas de fuente, comillas decorativas ni explicaciones. Prohibido hablar del foco, el material, la nota, el dato central o el enfoque en esos textos. Nunca uses "volvió a" u "otra vez" sin antecedentes documentados.
@@ -463,9 +463,17 @@ def aplicar_estilo_nombres(answer, payload):
         if not presente(name,answer.bajada):
             continue
         def titular(text):
-            if any(ch in text for ch in '"“”«»') or not presente(name,text):
+            if any(ch in text for ch in '"“”«»'):
                 return text
-            if norm(name) in norm(short) or len(name.split())<2:
+            # Suprimir la aclaración redundante antes de abreviar un nombre.
+            variant = token(short)
+            long_form = token(name)
+            for first_form, extra in [(long_form,variant),(variant,long_form),(variant,variant)]:
+                text = re.sub("("+first_form+r")\s*,\s*"+extra+r"\s*,\s*",r"\1 ",text,flags=re.I)
+                text = re.sub("("+first_form+r")\s*\(\s*"+extra+r"\s*\)",r"\1",text,flags=re.I)
+            if not presente(name,text) or norm(name) in norm(short) or len(name.split())<2:
+                return text
+            if presente(core,re.sub(long_form,"",text,flags=re.I)):
                 return text
             def cambio(m):
                 value = short
@@ -546,7 +554,7 @@ def display(answer, sources):
 
 def render():
     st.header("Consultá al editor")
-    st.caption("Edición Olé · Jugadores, técnicos y equipos")
+    st.caption("Edición Olé · Nombres de jugadores, técnicos y equipos")
     st.write(
         "Empezá con una duda. Podés sumar apuntes, títulos tentativos o fuentes, aunque no tengas estadísticas."
     )
