@@ -283,7 +283,8 @@ Dividí los hechos en dos grupos sin superposición. Usá el primero en el títu
 • titulo: un protagonista, una acción concreta y su motivo, con ritmo de diario deportivo argentino, sin punto final. Priorizá el nombre y el verbo. Usá el apodo con su artículo cuando corresponda. Nada de frases hechas, calificativos inflados ni promesas vacías.
 • bajada: empezá por el dato que el título dejó afuera. Si titulaste por la reacción de un tercero, escribí únicamente sobre la actuación deportiva que la provocó, su magnitud y su consecuencia. No menciones al tercero ni su reacción otra vez. Idealmente una oración de 16 a 30 palabras. Si hay poco material, acortá. No repitas el título ni con sinónimos.
 Regla obligatoria de sujeto explícito. Identificá quién protagoniza el título y quién realiza la primera acción de la bajada. Si cambia la persona, equipo o institución, empezá la bajada con el nombre propio de ese nuevo protagonista antes del verbo, aunque ya aparezca mencionado en el título. Para personas usá nombre y apellido si constan en la fuente, o el apellido o apodo inequívoco disponible. Para equipos, el nombre del club o selección. No arranques con un verbo de sujeto omitido, un pronombre ni un cargo genérico como “el arquero”. Nombrar al protagonista es necesario aunque se repita su nombre. Si en la bajada vuelve a cambiar el sujeto, identificá también al siguiente. Si el título cuenta la reacción de una persona a la actuación de otra, la bajada debe arrancar nombrando a quien realizó la actuación. Leé la bajada aislada y comprobá que se entienda quién hizo qué sin mirar el título. Si no podés identificarlo con el material, reformulá con un sujeto conocido, sin inventar nombres. Aplicá esta revisión también si elegís otro título de los propuestos.
-Estilo de nombres entre título y bajada. Mantené explícito al nuevo sujeto sin repetir la misma denominación al final del título y al inicio de la bajada. Si hay un apodo inequívoco y un nombre completo confirmado, usá el apodo con su artículo en título y alternativas, y el nombre completo al abrir la bajada. No inventes equivalencias ni cambies citas textuales. Equivalencia editorial confirmada para el arquero argentino: Dibu Martínez es Emiliano Martínez. En títulos usá “el Dibu” (al comienzo “El Dibu”, tras de “del Dibu”, tras a “al Dibu”), sin apellido. Si la bajada cuenta su actuación, empezá por “Emiliano Martínez” seguido del verbo. No uses “el Dibu Martínez” ni empieces la bajada con “Dibu Martínez”. Esta pauta de nombres no aporta hechos a la noticia.
+Regla general de nombres para jugadores, técnicos, entrenadores, clubes y selecciones. Se aplica al título principal y a las dos alternativas. Si un protagonista se menciona en el título y abre la bajada, alterná las formas sin perder claridad. Usá en el título el apodo inequívoco aportado con su artículo natural, o en su defecto el apellido o nombre corto reconocible. En la bajada escribí primero nombre y apellido de la persona o la denominación habitual inequívoca del equipo. Usá solo equivalencias respaldadas por la consulta o los apuntes. No inventes apodos ni completes nombres de memoria. No mezcles apodo y apellido. No uses razón social extensa si el nombre deportivo basta. Respetá género, número y contracciones. Si dos protagonistas comparten apellido o apodo, distinguílos por nombre completo. Si solo consta una forma, priorizá claridad y cambiá la estructura del título para evitar el eco. Respetá siempre las citas textuales.
+En el campo interno nombres registrá las equivalencias usadas en los títulos o la bajada. Para cada protagonista indicá nombre (forma explícita de la bajada), breve (apodo con artículo si corresponde, apellido o nombre corto) y respaldo (fragmento literal continuo de la pregunta o una fuente que identifique ambas formas). Si no hay equivalencias seguras, devolvé una lista vacía. No muestres esta ficha en el texto publicable.
 • alternativas: dos títulos autónomos diferentes, uno directo y otro con un giro de cancha. Adaptá los tres al destino pedido.
 Estos cuatro textos van al CMS. Entregalos limpios, sin rótulos, numeración, asteriscos, hashtags, citas de fuente, comillas decorativas ni explicaciones. Prohibido hablar del foco, el material, la nota, el dato central o el enfoque en esos textos. Nunca uses "volvió a" u "otra vez" sin antecedentes documentados.
 
@@ -295,7 +296,14 @@ class Evidence(BaseModel):
     fragmento: str
 
 
+class NombreEditorial(BaseModel):
+    nombre: str
+    breve: str
+    respaldo: str
+
+
 class Decision(BaseModel):
+    nombres: list[NombreEditorial]
     recomendacion: str
     fundamento: str
     enfoque: str
@@ -416,24 +424,66 @@ def consult(key, model, payload):
 
 
 def aplicar_estilo_nombres(answer, payload):
-    """Aplicar la equivalencia confirmada por la redacción solo al arquero identificado."""
-    if not re.search(r"\b(?:Dibu|Emiliano)\s+Mart[ií]nez\b", payload, re.I):
-        return answer
-
-    def titular(text):
-        if any(c in text for c in '"“”«»'):
-            return text
-        def apodo(m):
-            prefijo = (m.group(1) or "").lower()
-            articulo = {"de": "del", "del": "del", "a": "al", "al": "al"}.get(prefijo, "el")
-            if not text[:m.start()].strip() or text[:m.start()].rstrip().endswith("¿"):
-                articulo = articulo.capitalize()
-            return articulo + " Dibu"
-        return re.sub(r"\b(?:(de|del|a|al|el)\s+)?(?:Dibu(?:\s+Mart[ií]nez)?|Emiliano\s+Mart[ií]nez)\b", apodo, text, flags=re.I)
-
-    answer.titulo = titular(answer.titulo)
-    answer.alternativas = [titular(t) for t in answer.alternativas]
-    answer.bajada = re.sub(r"^(?:El\s+)?Dibu(?:\s+Mart[ií]nez)?\b", "Emiliano Martínez", answer.bajada.strip(), flags=re.I)
+    """Contrastar variantes con el material de esta consulta, sin un padrón fijo."""
+    data = json.loads(payload)
+    texts = [data["duda"]] + [v["texto"] for v in data["fuentes"].values()]
+    def norm(x):
+        return " ".join(x.casefold().split())
+    def token(x):
+        return r"(?<!\w)" + re.escape(x) + r"(?!\w)"
+    def presente(x, y):
+        return bool(re.search(token(norm(x)), norm(y)))
+    def revisar(msg):
+        answer.por_verificar.append("Nombres · " + msg)
+    entities = {}
+    for item in answer.nombres:
+        name, short = item.nombre.strip(), item.breve.strip()
+        core = re.sub(r"^(?:el|la|los|las)\s+", "", short, flags=re.I)
+        if not name or not core or norm(name) == norm(short):
+            continue
+        if not (item.respaldo.strip() and any(item.respaldo in t for t in texts)
+                and presente(name,item.respaldo) and presente(core,item.respaldo)):
+            revisar(f"Confirmá la relación entre {short} y {name} antes de publicar.")
+            continue
+        entities.setdefault(norm(core),set()).add((name,short))
+    for core, pairs in entities.items():
+        if len(pairs)!=1:
+            revisar(f"Hay más de una identificación para {core}. Usá nombres completos.")
+            continue
+        name,short=next(iter(pairs))
+        if any(len(n.split())>1 and norm(n)!=norm(name) and presente(core,n)
+               for others in entities.values() for n,_ in others):
+            revisar(f"Puede haber confusión entre protagonistas con la forma {core}.")
+            continue
+        # Solo expandir una referencia inicial inequívoca. Nunca editar declaraciones.
+        if not re.match(r"^(?:el |la |los |las )?"+token(name),answer.bajada,re.I):
+            first = re.match(r"^(?:el |la |los |las )?"+token(core),answer.bajada,re.I)
+            if first and not re.match(r"\s+[A-ZÁÉÍÓÚÑ]",answer.bajada[first.end():]):
+                answer.bajada=name[0].upper()+name[1:]+answer.bajada[first.end():]
+        if not presente(name,answer.bajada):
+            continue
+        def titular(text):
+            if any(ch in text for ch in '"“”«»') or not presente(name,text):
+                return text
+            if norm(name) in norm(short) or len(name.split())<2:
+                return text
+            def cambio(m):
+                value = short
+                if not m.start():
+                    value = value[:1].upper()+value[1:]
+                elif re.match(r"^(El|La|Los|Las) ",value):
+                    value = value[0].lower()+value[1:]
+                if m.group(1):
+                    prep=m.group(1)
+                    if value.casefold().startswith("el "):
+                        return prep+"l "+value[3:]
+                    return prep+" "+value
+                return value
+            if re.search(r"\b(?:el|la|los|las|al|del)\s+"+token(name),text,re.I):
+                return text
+            return re.sub(r"(?<!\w)(?:(de|a) )?"+token(name),cambio,text,flags=re.I)
+        answer.titulo=titular(answer.titulo)
+        answer.alternativas=[titular(x) for x in answer.alternativas]
     return answer
 
 
@@ -478,7 +528,9 @@ def display(answer, sources):
         words = re.findall(r"\w+",line.casefold())
         return {tuple(words[i:i+4]) for i in range(len(words)-3)}
     copy = answer.titulo.strip()+"\n\n"+answer.bajada.strip()
-    if re.search(r"~~|[*#`]|\b(el foco|esta segunda nota|el dato central|el enfoque|con lo aportado|el material aportado)\b",copy,re.I):
+    if any(note.startswith("Nombres · ") for note in answer.por_verificar):
+        st.warning("Revisá las equivalencias de nombres antes de descargar para el CMS.")
+    elif re.search(r"~~|[*#`]|\b(el foco|esta segunda nota|el dato central|el enfoque|con lo aportado|el material aportado)\b",copy,re.I):
         st.warning("Revisá las marcas de edición o el lenguaje interno antes de copiar al CMS.")
     elif phrases(answer.titulo) & phrases(answer.bajada):
         st.warning("Título y bajada comparten una frase de cuatro palabras. Revisá si conviene reformularla antes de publicar.")
@@ -494,7 +546,7 @@ def display(answer, sources):
 
 def render():
     st.header("Consultá al editor")
-    st.caption("Edición Olé · Apodos en títulos y nombres en bajadas")
+    st.caption("Edición Olé · Jugadores, técnicos y equipos")
     st.write(
         "Empezá con una duda. Podés sumar apuntes, títulos tentativos o fuentes, aunque no tengas estadísticas."
     )
