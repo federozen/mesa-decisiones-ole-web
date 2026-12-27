@@ -283,6 +283,7 @@ Dividí los hechos en dos grupos sin superposición. Usá el primero en el títu
 • titulo: un protagonista, una acción concreta y su motivo, con ritmo de diario deportivo argentino, sin punto final. Priorizá el nombre y el verbo. Usá el apodo con su artículo cuando corresponda. Nada de frases hechas, calificativos inflados ni promesas vacías.
 • bajada: empezá por el dato que el título dejó afuera. Si titulaste por la reacción de un tercero, escribí únicamente sobre la actuación deportiva que la provocó, su magnitud y su consecuencia. No menciones al tercero ni su reacción otra vez. Idealmente una oración de 16 a 30 palabras. Si hay poco material, acortá. No repitas el título ni con sinónimos.
 Regla obligatoria de sujeto explícito. Identificá quién protagoniza el título y quién realiza la primera acción de la bajada. Si cambia la persona, equipo o institución, empezá la bajada con el nombre propio de ese nuevo protagonista antes del verbo, aunque ya aparezca mencionado en el título. Para personas usá nombre y apellido si constan en la fuente, o el apellido o apodo inequívoco disponible. Para equipos, el nombre del club o selección. No arranques con un verbo de sujeto omitido, un pronombre ni un cargo genérico como “el arquero”. Nombrar al protagonista es necesario aunque se repita su nombre. Si en la bajada vuelve a cambiar el sujeto, identificá también al siguiente. Si el título cuenta la reacción de una persona a la actuación de otra, la bajada debe arrancar nombrando a quien realizó la actuación. Leé la bajada aislada y comprobá que se entienda quién hizo qué sin mirar el título. Si no podés identificarlo con el material, reformulá con un sujeto conocido, sin inventar nombres. Aplicá esta revisión también si elegís otro título de los propuestos.
+Estilo de nombres entre título y bajada. Mantené explícito al nuevo sujeto sin repetir la misma denominación al final del título y al inicio de la bajada. Si hay un apodo inequívoco y un nombre completo confirmado, usá el apodo con su artículo en título y alternativas, y el nombre completo al abrir la bajada. No inventes equivalencias ni cambies citas textuales. Equivalencia editorial confirmada para el arquero argentino: Dibu Martínez es Emiliano Martínez. En títulos usá “el Dibu” (al comienzo “El Dibu”, tras de “del Dibu”, tras a “al Dibu”), sin apellido. Si la bajada cuenta su actuación, empezá por “Emiliano Martínez” seguido del verbo. No uses “el Dibu Martínez” ni empieces la bajada con “Dibu Martínez”. Esta pauta de nombres no aporta hechos a la noticia.
 • alternativas: dos títulos autónomos diferentes, uno directo y otro con un giro de cancha. Adaptá los tres al destino pedido.
 Estos cuatro textos van al CMS. Entregalos limpios, sin rótulos, numeración, asteriscos, hashtags, citas de fuente, comillas decorativas ni explicaciones. Prohibido hablar del foco, el material, la nota, el dato central o el enfoque en esos textos. Nunca uses "volvió a" u "otra vez" sin antecedentes documentados.
 
@@ -410,7 +411,30 @@ def consult(key, model, payload):
         )
     if reply.status != "completed" or reply.output_parsed is None:
         raise ValueError("Respuesta incompleta")
-    return reply.output_parsed
+    answer = reply.output_parsed
+    return aplicar_estilo_nombres(answer, payload)
+
+
+def aplicar_estilo_nombres(answer, payload):
+    """Aplicar la equivalencia confirmada por la redacción solo al arquero identificado."""
+    if not re.search(r"\b(?:Dibu|Emiliano)\s+Mart[ií]nez\b", payload, re.I):
+        return answer
+
+    def titular(text):
+        if any(c in text for c in '"“”«»'):
+            return text
+        def apodo(m):
+            prefijo = (m.group(1) or "").lower()
+            articulo = {"de": "del", "del": "del", "a": "al", "al": "al"}.get(prefijo, "el")
+            if not text[:m.start()].strip() or text[:m.start()].rstrip().endswith("¿"):
+                articulo = articulo.capitalize()
+            return articulo + " Dibu"
+        return re.sub(r"\b(?:(de|del|a|al|el)\s+)?(?:Dibu(?:\s+Mart[ií]nez)?|Emiliano\s+Mart[ií]nez)\b", apodo, text, flags=re.I)
+
+    answer.titulo = titular(answer.titulo)
+    answer.alternativas = [titular(t) for t in answer.alternativas]
+    answer.bajada = re.sub(r"^(?:El\s+)?Dibu(?:\s+Mart[ií]nez)?\b", "Emiliano Martínez", answer.bajada.strip(), flags=re.I)
+    return answer
 
 
 def evidence_lines(answer, sources):
@@ -470,7 +494,7 @@ def display(answer, sources):
 
 def render():
     st.header("Consultá al editor")
-    st.caption("Edición Olé · Títulos y bajadas con sujeto explícito")
+    st.caption("Edición Olé · Apodos en títulos y nombres en bajadas")
     st.write(
         "Empezá con una duda. Podés sumar apuntes, títulos tentativos o fuentes, aunque no tengas estadísticas."
     )
