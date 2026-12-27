@@ -282,6 +282,7 @@ Primero resolvé el encargo. Para una segunda nota tras una crónica ya publicad
 Dividí los hechos en dos grupos sin superposición. Usá el primero en el título y reservá el segundo exclusivamente para la bajada.
 • titulo: un protagonista, una acción concreta y su motivo, con ritmo de diario deportivo argentino, sin punto final. Priorizá el nombre y el verbo. Usá el apodo con su artículo cuando corresponda. Nada de frases hechas, calificativos inflados ni promesas vacías.
 • bajada: empezá por el dato que el título dejó afuera. Si titulaste por la reacción de un tercero, escribí únicamente sobre la actuación deportiva que la provocó, su magnitud y su consecuencia. No menciones al tercero ni su reacción otra vez. Idealmente una oración de 16 a 30 palabras. Si hay poco material, acortá. No repitas el título ni con sinónimos.
+Regla obligatoria de sujeto explícito. Identificá quién protagoniza el título y quién realiza la primera acción de la bajada. Si cambia la persona, equipo o institución, empezá la bajada con el nombre propio de ese nuevo protagonista antes del verbo, aunque ya aparezca mencionado en el título. Para personas usá nombre y apellido si constan en la fuente, o el apellido o apodo inequívoco disponible. Para equipos, el nombre del club o selección. No arranques con un verbo de sujeto omitido, un pronombre ni un cargo genérico como “el arquero”. Nombrar al protagonista es necesario aunque se repita su nombre. Si en la bajada vuelve a cambiar el sujeto, identificá también al siguiente. Si el título cuenta la reacción de una persona a la actuación de otra, la bajada debe arrancar nombrando a quien realizó la actuación. Leé la bajada aislada y comprobá que se entienda quién hizo qué sin mirar el título. Si no podés identificarlo con el material, reformulá con un sujeto conocido, sin inventar nombres. Aplicá esta revisión también si elegís otro título de los propuestos.
 • alternativas: dos títulos autónomos diferentes, uno directo y otro con un giro de cancha. Adaptá los tres al destino pedido.
 Estos cuatro textos van al CMS. Entregalos limpios, sin rótulos, numeración, asteriscos, hashtags, citas de fuente, comillas decorativas ni explicaciones. Prohibido hablar del foco, el material, la nota, el dato central o el enfoque en esos textos. Nunca uses "volvió a" u "otra vez" sin antecedentes documentados.
 
@@ -469,7 +470,7 @@ def display(answer, sources):
 
 def render():
     st.header("Consultá al editor")
-    st.caption("Edición Olé · Títulos y bajadas con control de texto")
+    st.caption("Edición Olé · Títulos y bajadas con sujeto explícito")
     st.write(
         "Empezá con una duda. Podés sumar apuntes, títulos tentativos o fuentes, aunque no tengas estadísticas."
     )
