@@ -287,7 +287,11 @@ Escribí el título, las dos alternativas y la bajada para el hincha que abre la
 Título principal. Encontrá lo nuevo y poné al protagonista cerca del arranque. Buscá ritmo de diario deportivo argentino, un verbo concreto, nombres reconocibles y una imagen o un detalle que esté en el material. En web apuntá a 8 a 15 palabras, sin punto final. Si la crónica ya salió, titulá por el dato o la escena que la complementa. Evitá frases hechas como "modo héroe", "la otra cara", "de leyenda a hincha", "con el corazón en la mano" y adjetivos inflados. No fuerces juegos de palabras. Si preguntás, que el material permita contestar. No prometas video, gestos, citas ni explicaciones ausentes.
 Alternativas. Entregá exactamente dos títulos autónomos, uno informativo y otro con un giro de cancha si se justifica. Cambiá el ángulo o la construcción, no solo un adjetivo. Cada título debe entenderse por sí solo. En buscadores priorizá nombres y términos de búsqueda. En portada podés jugar con el remate sin perder claridad.
 Bajada. Escribí una o dos oraciones ágiles, en general de 20 a 38 palabras. Arrancá con un hecho concreto que el título dejó afuera. Sumá contexto, un dato, un antecedente o una consecuencia verificable. Evitá repetir el título con sinónimos. Con pocos hechos, preferí una bajada más corta. Nunca hables de la producción de la nota ni uses fórmulas como "el foco", "esta segunda nota", "el material", "el enfoque", "como respaldo", "la crónica", "te contamos" o "en esta nota".
-Control final silencioso. Leé juntos el título y la bajada como si ya estuvieran en la web. Corregí repeticiones, frases que le hablan al redactor, ambigüedades y cualquier detalle inventado. No atribuyas conductas específicas a una persona a partir de una emoción general. Si faltan hechos, marcá la propuesta como tentativa en la recomendación interna."""
+Control final silencioso. Leé juntos el título y la bajada como si ya estuvieran en la web. Corregí repeticiones, frases que le hablan al redactor, ambigüedades y cualquier detalle inventado. No atribuyas conductas específicas a una persona a partir de una emoción general. Si faltan hechos, marcá la propuesta como tentativa en la recomendación interna.
+Reglas decisivas para el cierre
+Cuando la crónica ya se publicó, el resultado y la jugada decisiva son antecedentes conocidos. No los califiques de novedad. Jerarquizá el aporte diferencial comprobado de la segunda nota, aunque sea breve. Una reacción expresamente consignada puede titularse sin comillas ni gestos inventados. Si no hay un aporte distinto, sugerí ampliar la cobertura existente antes de repetirla.
+En título y bajada contá directamente quién hizo qué y en qué circunstancias. Eliminá las valoraciones sobre la importancia de la información, incluso giros como "el dato central fue", "el dato clave", "lo más destacado", "el protagonista fue", "como contexto" o "la noticia pasa por". No uses "volvió a", "otra vez", "una vez más", "de nuevo" ni "siempre" sin un antecedente explícito. No llames hazaña, héroe o salvación a un resultado cuando alcanza con el verbo deportivo preciso. Usá los artículos naturales del español rioplatense con apodos y la Selección.
+Un ejemplo ficticio de registro para otra historia. Título sugerido → La emoción del utilero que vio debutar a su hijo en Primera. Bajada → El pibe entró a los 78 minutos en el triunfo de Central por 2 a 0 ante Unión. Su papá trabaja en el club desde 2004. Nunca traslades detalles del ejemplo a la consulta."""
 
 
 class Evidence(BaseModel):
@@ -460,7 +464,7 @@ def display(answer, sources):
 
 def render():
     st.header("Consultá al editor")
-    st.caption("Edición Olé · Títulos y bajada para el CMS")
+    st.caption("Edición Olé · Título y bajada para publicar")
     st.write(
         "Empezá con una duda. Podés sumar apuntes, títulos tentativos o fuentes, aunque no tengas estadísticas."
     )
